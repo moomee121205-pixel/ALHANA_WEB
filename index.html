@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>جزارة ومشويات الهنا</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #111111;
+      --card: #1b1b1b;
+      --primary: #b91c1c;
+      --gold: #d4af37;
+      --text: #f5f5f5;
+      --muted: #b5b5b5;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.6; }
+    header {
+      background: #000; border-bottom: 2px solid var(--gold);
+      padding: 14px 20px; position: sticky; top: 0; z-index: 100;
+      display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+    }
+    .logo { font-size: 1.35rem; font-weight: 800; color: var(--gold); }
+    nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    nav a { color: var(--text); text-decoration: none; font-weight: 600; }
+    nav a:hover { color: var(--gold); }
+    .cart-btn {
+      background: var(--gold); color: #000; border: none; padding: 8px 14px;
+      border-radius: 8px; font-weight: 800; cursor: pointer;
+    }
+    .hero {
+      text-align: center; padding: 70px 20px;
+      background: linear-gradient(rgba(0,0,0,0.78), rgba(0,0,0,0.88)),
+                  url('https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=1200') center/cover;
+    }
+    .hero h1 { font-size: 2.4rem; color: var(--gold); margin-bottom: 8px; }
+    .hero p { color: #ddd; max-width: 650px; margin: 0 auto 20px; }
+    .btn {
+      background: var(--primary); color: #fff; border: none; padding: 10px 18px;
+      border-radius: 8px; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-block;
+    }
+    .btn:hover { background: #991b1b; }
+    .container { max-width: 1150px; margin: 0 auto; padding: 45px 20px; }
+    .section-title { text-align: center; font-size: 1.9rem; color: var(--gold); margin-bottom: 24px; }
+    .tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 26px; }
+    .tab-btn {
+      background: var(--card); color: var(--text); border: 1px solid #333;
+      padding: 8px 16px; border-radius: 25px; cursor: pointer; font-weight: 700;
+    }
+    .tab-btn.active, .tab-btn:hover { background: var(--gold); color: #000; border-color: var(--gold); }
+    .menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 16px; }
+    .menu-card {
+      background: var(--card); border: 1px solid #2d2d2d; border-radius: 12px;
+      padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+    }
+    .menu-card h3 { font-size: 1.1rem; }
+    .desc { font-size: 0.88rem; color: var(--muted); }
+    .card-footer { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .price { color: var(--gold); font-weight: 800; font-size: 1.05rem; }
+
+    /* سلة الطلبات */
+    .drawer {
+      position: fixed; top: 0; left: -420px; width: 100%; max-width: 390px; height: 100vh;
+      background: #161616; border-right: 2px solid var(--gold); z-index: 300;
+      padding: 20px; display: flex; flex-direction: column; transition: 0.25s;
+    }
+    .drawer.open { left: 0; }
+    .drawer-items { flex: 1; overflow-y: auto; margin: 16px 0; display: flex; flex-direction: column; gap: 10px; }
+    .cart-row {
+      background: #222; padding: 10px 12px; border-radius: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .qty-controls { display: flex; align-items: center; gap: 4px; }
+    .qty-controls button {
+      background: #333; color: #fff; border: none; width: 28px; height: 28px;
+      border-radius: 6px; cursor: pointer; font-weight: 700;
+    }
+    footer {
+      background: #000; border-top: 1px solid #333; text-align: center;
+      padding: 25px 20px; color: var(--muted); font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">🔥 جزارة ومشويات الهنا</div>
+    <nav>
+      <a href="#home">الرئيسية</a>
+      <a href="#menu">المنيو</a>
+      <a href="#contact">تواصل معنا</a>
+      <button type="button" class="cart-btn" onclick="toggleCart()">السلة (<span id="cart-count">0</span>)</button>
+    </nav>
+  </header>
+
+  <section class="hero" id="home">
+    <h1>جزارة ومشويات الهنا</h1>
+    <p>لحوم بلدي طازجة ومشويات على الفحم، طواجن، حواوشي، سندوتشات، وجبات، مكرونات، محاشي، وصواني.</p>
+    <a href="#menu" class="btn">ابدأ الطلب الآن</a>
+  </section>
+
+  <section class="container" id="menu">
+    <h2 class="section-title">قائمة الطعام</h2>
+    <div class="tabs" id="tabs"></div>
+    <div class="menu-grid" id="menu-grid"></div>
+  </section>
+
+  <section class="container" id="contact" style="text-align:center;">
+    <h2 class="section-title">تواصل معنا</h2>
+    <p style="margin-bottom:6px;">العنوان: المعمورة الشاطئ - السوق القديم - بجوار الشهر العقاري</p>
+    <p style="margin-bottom:16px; color:var(--gold);">للتواصل والطلبات: 01037930999 | 035479936</p>
+    <a class="btn" target="_blank" rel="noopener" href="https://wa.me/201037930999">راسلنا على واتساب</a>
+  </section>
+
+  <footer>جميع الحقوق محفوظة © 2026 - جزارة ومشويات الهنا</footer>
+
+  <aside class="drawer" id="drawer">
+    <div style="display:flex; justify-content:space-between; align-items:center;">
+      <h3 style="color:var(--gold);">سلة الطلبات</h3>
+      <button type="button" class="btn" style="padding:4px 10px;" onclick="toggleCart()">إغلاق</button>
+    </div>
+    <div class="drawer-items" id="cart-items"></div>
+    <div style="border-top:1px solid #333; padding-top:12px;">
+      <input
+        type="text"
+        id="customer-note"
+        placeholder="الاسم أو العنوان / ملاحظات (اختياري)"
+        style="width:100%; padding:8px 10px; border-radius:8px; border:1px solid #333; background:#222; color:#fff; margin-bottom:10px; font-size:0.88rem;"
+      />
+      <div style="display:flex; justify-content:space-between; font-weight:800; margin-bottom:12px;">
+        <span>الإجمالي:</span>
+        <span style="color:var(--gold);" id="cart-total">0 ج</span>
+      </div>
+      <button type="button" class="btn" style="width:100%;" onclick="sendWhatsAppOrder()">إرسال قائمة السلة على واتساب</button>
+    </div>
+  </aside>
+
+  <script>
+    const WHATSAPP_NUMBER = "201037930999";
+
+    const MENU = {
+      "ركن الجزارة": [
+        { name: "لحم بقري بلدي", price: 540 },
+        { name: "وش فخده", price: 580 },
+        { name: "لحم مفروم", price: 540 },
+        { name: "موزه بلدي", price: 580 },
+        { name: "انتركوت", price: 600 },
+        { name: "تربانكو", price: 800 },
+        { name: "فلتو", price: 680 },
+        { name: "برجر", price: 500 },
+        { name: "كبده بلدي", price: 520 },
+        { name: "كباب بتلو", price: 800 },
+        { name: "ريش ضاني", price: 750 },
+        { name: "كتف ضاني", price: 700 },
+        { name: "موزه ضاني", price: 700 },
+        { name: "ستيك ضاني", price: 850 },
+        { name: "بوفتيك خالي الدسم", price: 680 }
+      ],
+      "ركن المشويات": [
+        { name: "كباب مشوي ضاني", price: 900 },
+        { name: "كفته مشوي ضاني", price: 880 },
+        { name: "ريش ضاني", price: 800 },
+        { name: "كفته بلدي", price: 680 },
+        { name: "طرب مشوي", price: 800 },
+        { name: "فلتو مشوي", price: 800 },
+        { name: "ستيك مشوي", price: 780 },
+        { name: "كيلو مشكل من اختيارك", price: 800 },
+        { name: "موزه ضاني بالموووزه", price: 500 },
+        { name: "كفته شامي", price: 680 },
+        { name: "1ك شيش طاووق", price: 480 },
+        { name: "صدور شرايح بانيه", price: 480 },
+        { name: "فرخه مشويه علي الفحم", price: 400 },
+        { name: "فرخه شيش علي الفحم", price: 420 },
+        { name: "كيلو برجر", price: 630 },
+        { name: "كيلو سجق", price: 650 },
+        { name: "كيلو كبده", price: 780 }
+      ],
+      "ركن الطواجن": [
+        { name: "طاجن موزه (نص ك)", price: 450 },
+        { name: "طاجن موزه (ك)", price: 800 },
+        { name: "طاجن عكاوي (نص ك)", price: 450 },
+        { name: "طاجن عكاوي (ك)", price: 800 },
+        { name: "طاجن كوارع (نص ك)", price: 450 },
+        { name: "طاجن كوارع (ك)", price: 800 },
+        { name: "طاجن لحم خضار (نص ك)", price: 450 },
+        { name: "طاجن لحم خضار (ك)", price: 800 },
+        { name: "ورقه لحمه بالخضار (نص ك)", price: 450 },
+        { name: "ورقه لحمه بالخضار (ك)", price: 800 },
+        { name: "طاجن باميه باللحمه (ربع ك)", price: 250 },
+        { name: "طاجن ملوخيه باللحمه (ربع ك)", price: 250 },
+        { name: "طاجن ملوخيه ساده", price: 65 },
+        { name: "طاجن باميه", price: 70 },
+        { name: "شوربه خضار", price: 85 },
+        { name: "شوربه لسان عصفور", price: 60 }
+      ],
+      "ركن السندوتشات": [
+        { name: "سندوتش ستيك", price: 110 },
+        { name: "سندوتش كفته", price: 90 },
+        { name: "سندوتش برجر", price: 90 },
+        { name: "سندوتش طرب", price: 120 },
+        { name: "سندوتش صدور بانيه", price: 90 },
+        { name: "سندوتش شيش طاووق", price: 90 },
+        { name: "سندوتش تشيكن زنجر", price: 100 },
+        { name: "سندوتش تشيكن استربس", price: 100 },
+        { name: "سندوتش كبده بلدي", price: 80 },
+        { name: "سندوتش سجق بلدي", price: 75 },
+        { name: "سندوتش سجق مشوي", price: 75 },
+        { name: "سندوتش كفته شامي", price: 80 }
+      ],
+      "ركن الحواوشي": [
+        { name: "حواوشي لحمه بلدي", price: 90 },
+        { name: "حواوشي سجق بلدي", price: 100 },
+        { name: "حواوشي مكس لحوم", price: 150 },
+        { name: "حواوشي بسحارمه", price: 90 },
+        { name: "حواوشي مكس جبن", price: 95 },
+        { name: "حواوشي سكتين", price: 125 },
+        { name: "اضافه وش بيتزا", price: 35 },
+        { name: "تسويه خارجي", price: 30 }
+      ],
+      "ركن الوجبات": [
+        { name: "الهنا 1", desc: "1 قطعه ستيك + 2 كفته + ارز + طحينه + بطاطس", price: 225 },
+        { name: "الهنا 2", desc: "1 شيش طاووق + 3 كفته + ارز + طحينه + بطاطس", price: 225 },
+        { name: "الهنا 3", desc: "ربع فرخه + ارز + طحينه + بطاطس", price: 175 },
+        { name: "الهنا 4", desc: "1 قطعه شيش + 2 شريحه بانيه + ارز + طحينه + بطاطس", price: 200 }
+      ],
+      "ركن المكرونات": [
+        { name: "مكرونه فرن", price: 95 },
+        { name: "مكرونه نجرسكو", price: 110 },
+        { name: "مكرونه سجق", price: 100 },
+        { name: "مكرونه بولينيز اسباجيتي", price: 95 },
+        { name: "ارز معمر ساده", price: 100 },
+        { name: "ارز معمر باللحمه", price: 190 },
+        { name: "ارز ابيض", price: 50 },
+        { name: "ارز بسمتي", price: 70 }
+      ],
+      "ركن المحاشي": [
+        { name: "محشي ورق عنب", price: 200 },
+        { name: "محشي كوسه", price: 200 },
+        { name: "محشي مشكل", price: 200 },
+        { name: "محشي بطاطس باللحمه", price: 300 },
+        { name: "ممبار", price: 300 },
+        { name: "سمبوسك باللحمه (قطعه)", price: 60 }
+      ],
+      "ركن الصواني": [
+        { name: "صينيه الصحاب", desc: "نص كيلو شيش طاووق + نص ك كفته + ربع ك سجق + 3 كوسه + 3 ورق عنب + 8 سمبوسك + ارز بسمتي", price: 750 },
+        { name: "صينيه اللمه", desc: "1ك الا ربع شيش طاووق + نص كفته + نص ستيك + ربع سجق + 3 وحده كوسه + 10 وحده ورق عنب + 6 سمبوسك + 6 ممبار", price: 1700 },
+        { name: "صينيه العيله", desc: "1ك شيش طاووق + نص كفته + ربع ستيك + ربع طرب + نص بابه + ربع سوق + 12 ورق عنب + 8 سمبوسك + 6 ممبار + 5 كوسه + 3 كوملك", price: 2000 },
+        { name: "صينيه الهنا", desc: "نص كفته + نص ستيك + نص طرب + ربع سجق + نص سلك + نص كباب + 8 كوسه + 9 ورق عنب + 8 سمبوسك + 8 ممبار + ارز بسمتي", price: 2750 }
+      ]
+    };
+
+    const cart = [];
+    const tabsEl = document.getElementById("tabs");
+    const gridEl = document.getElementById("menu-grid");
+    const categories = Object.keys(MENU);
+
+    function addToCart(name, price) {
+      const found = cart.find(x => x.name === name);
+      if (found) found.qty += 1;
+      else cart.push({ name, price: Number(price), qty: 1 });
+      updateCart();
+      document.getElementById("drawer").classList.add("open");
+    }
+
+    function changeQty(idx, delta) {
+      if (!cart[idx]) return;
+      cart[idx].qty += delta;
+      if (cart[idx].qty <= 0) cart.splice(idx, 1);
+      updateCart();
+    }
+
+    function updateCart() {
+      const itemsEl = document.getElementById("cart-items");
+      const countEl = document.getElementById("cart-count");
+      const totalEl = document.getElementById("cart-total");
+
+      itemsEl.innerHTML = "";
+      let total = 0;
+      let count = 0;
+
+      if (!cart.length) {
+        itemsEl.innerHTML = `<p style="color:var(--muted); text-align:center; padding:20px 0;">السلة فارغة</p>`;
+      }
+
+      cart.forEach((row, i) => {
+        total += row.price * row.qty;
+        count += row.qty;
+
+        const div = document.createElement("div");
+        div.className = "cart-row";
+
+        const info = document.createElement("div");
+        info.innerHTML = `<div style="font-weight:700; font-size:0.92rem;">${row.name}</div><div style="color:var(--muted); font-size:0.82rem;">${row.price * row.qty} ج</div>`;
+
+        const ctrls = document.createElement("div");
+        ctrls.className = "qty-controls";
+
+        const minus = document.createElement("button");
+        minus.type = "button";
+        minus.textContent = "-";
+        minus.addEventListener("click", () => changeQty(i, -1));
+
+        const qty = document.createElement("span");
+        qty.style.margin = "0 6px";
+        qty.textContent = row.qty;
+
+        const plus = document.createElement("button");
+        plus.type = "button";
+        plus.textContent = "+";
+        plus.addEventListener("click", () => changeQty(i, 1));
+
+        ctrls.append(minus, qty, plus);
+        div.append(info, ctrls);
+        itemsEl.appendChild(div);
+      });
+
+      countEl.textContent = count;
+      totalEl.textContent = `${total} ج`;
+    }
+
+    function toggleCart() {
+      document.getElementById("drawer").classList.toggle("open");
+    }
+
+    function sendWhatsAppOrder() {
+      if (!cart.length) return alert("السلة فارغة! أضف أصنافًا أولًا.");
+      const note = document.getElementById("customer-note").value.trim();
+      const lines = cart.map((x, idx) => `${idx + 1}. ${x.name} × ${x.qty} = ${x.price * x.qty} ج`);
+      const total = cart.reduce((sum, x) => sum + x.price * x.qty, 0);
+
+      let text = `طلب جديد - جزارة ومشويات الهنا\n------------------------\n${lines.join("\n")}\n------------------------\nالإجمالي: ${total} ج`;
+      if (note) text += `\nملاحظات / العنوان: ${note}`;
+
+      window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`, "_blank");
+    }
+
+    function renderMenu(cat) {
+      gridEl.innerHTML = "";
+      MENU[cat].forEach(item => {
+        const card = document.createElement("div");
+        card.className = "menu-card";
+
+        const info = document.createElement("div");
+        const h3 = document.createElement("h3");
+        h3.textContent = item.name;
+        info.appendChild(h3);
+
+        if (item.desc) {
+          const p = document.createElement("p");
+          p.className = "desc";
+          p.textContent = item.desc;
+          info.appendChild(p);
+        }
+
+        const footer = document.createElement("div");
+        footer.className = "card-footer";
+
+        const price = document.createElement("span");
+        price.className = "price";
+        price.textContent = `${item.price} ج`;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "btn";
+        btn.style.padding = "6px 12px";
+        btn.style.fontSize = "0.85rem";
+        btn.textContent = "أضف";
+        btn.addEventListener("click", () => addToCart(item.name, item.price));
+
+        footer.append(price, btn);
+        card.append(info, footer);
+        gridEl.appendChild(card);
+      });
+    }
+
+    categories.forEach((cat, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "tab-btn" + (idx === 0 ? " active" : "");
+      btn.textContent = cat;
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderMenu(cat);
+      });
+      tabsEl.appendChild(btn);
+    });
+
+    renderMenu(categories[0]);
+    updateCart();
+  </script>
+</body>
+</html>
